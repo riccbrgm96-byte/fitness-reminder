@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Reminder</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+        <header>
+            <h1>Fitness Reminder</h1>
+            <p class="subtitle">Ogni 45 minuti, muoviti!</p>
+        </header>
+
+        <div class="timer-container">
+            <div class="timer-ring">
+                <svg viewBox="0 0 200 200">
+                    <circle class="timer-bg" cx="100" cy="100" r="90"/>
+                    <circle class="timer-progress" cx="100" cy="100" r="90"/>
+                </svg>
+                <div class="timer-display">
+                    <span id="minutes">45</span>
+                    <span class="separator">:</span>
+                    <span id="seconds">00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="status" id="status">Pronto per iniziare</div>
+
+        <div class="controls">
+            <button id="startBtn" class="btn btn-primary">Avvia</button>
+            <button id="pauseBtn" class="btn btn-secondary" disabled>Pausa</button>
+            <button id="resetBtn" class="btn btn-outline">Reset</button>
+        </div>
+
+        <div class="alert-overlay" id="alertOverlay">
+            <div class="alert-card">
+                <div class="alert-icon">💪</div>
+                <h2>Tempo scaduto!</h2>
+                <div class="exercises">
+                    <div class="exercise">
+                        <span class="exercise-count">20</span>
+                        <span class="exercise-name">Squat</span>
+                    </div>
+                    <div class="exercise">
+                        <span class="exercise-count">10</span>
+                        <span class="exercise-name">Piegamenti</span>
+                    </div>
+                </div>
+                <button id="doneBtn" class="btn btn-primary btn-large">Fatto! ✓</button>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <span class="stat-value" id="completedCount">0</span>
+                <span class="stat-label">Serie completate oggi</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
