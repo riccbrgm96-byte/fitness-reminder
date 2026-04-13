@@ -19,38 +19,39 @@ const completedCountEl = document.getElementById('completedCount');
 const timerDisplay = document.querySelector('.timer-display');
 const timerContainer = document.querySelector('.timer-container');
 const progressCircle = document.querySelector('.timer-progress');
+const pauseLabel = pauseBtn.querySelector('.pause-label');
+const iconPause = pauseBtn.querySelector('.icon-pause');
+const iconResume = pauseBtn.querySelector('.icon-resume');
 
-// --- SVG gradient (defined in JS since SVG defs are needed) ---
+// --- SVG gradient ---
 const svg = document.querySelector('.timer-ring svg');
 const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
 const gradient = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
-gradient.setAttribute('id', 'gradient');
+gradient.setAttribute('id', 'timerGrad');
 gradient.setAttribute('x1', '0%');
 gradient.setAttribute('y1', '0%');
 gradient.setAttribute('x2', '100%');
 gradient.setAttribute('y2', '100%');
 const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
 stop1.setAttribute('offset', '0%');
-stop1.setAttribute('stop-color', '#6C5CE7');
+stop1.setAttribute('stop-color', '#F97316');
 const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
 stop2.setAttribute('offset', '100%');
-stop2.setAttribute('stop-color', '#00CEC9');
+stop2.setAttribute('stop-color', '#EC4899');
 gradient.appendChild(stop1);
 gradient.appendChild(stop2);
 defs.appendChild(gradient);
 svg.insertBefore(defs, svg.firstChild);
 
 // --- Circle circumference ---
-const CIRCUMFERENCE = 2 * Math.PI * 90; // r=90
+const CIRCUMFERENCE = 2 * Math.PI * 88; // r=88
 progressCircle.style.strokeDasharray = CIRCUMFERENCE;
 
 // --- Audio context for notification sound ---
 function playNotificationSound() {
     try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-
-        // A pleasant two-tone chime
-        const frequencies = [523.25, 659.25, 783.99]; // C5, E5, G5
+        const frequencies = [523.25, 659.25, 783.99];
         frequencies.forEach((freq, i) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
@@ -64,7 +65,6 @@ function playNotificationSound() {
             osc.stop(ctx.currentTime + i * 0.15 + 0.8);
         });
 
-        // Repeat after a short pause
         setTimeout(() => {
             const ctx2 = new (window.AudioContext || window.webkitAudioContext)();
             frequencies.forEach((freq, i) => {
@@ -85,7 +85,7 @@ function playNotificationSound() {
     }
 }
 
-// --- Request notification permission ---
+// --- Notifications ---
 function requestNotificationPermission() {
     if ('Notification' in window && Notification.permission === 'default') {
         Notification.requestPermission();
@@ -109,15 +109,26 @@ function updateDisplay() {
     minutesEl.textContent = String(mins).padStart(2, '0');
     secondsEl.textContent = String(secs).padStart(2, '0');
 
-    // Update progress ring
     const progress = remainingSeconds / TOTAL_SECONDS;
     const offset = CIRCUMFERENCE * progress;
     progressCircle.style.strokeDashoffset = CIRCUMFERENCE - offset;
 
-    // Update page title
     document.title = isRunning || isPaused
         ? `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')} — Fitness Reminder`
         : 'Fitness Reminder';
+}
+
+// --- Pause button UI helper ---
+function setPauseButton(mode) {
+    if (mode === 'pause') {
+        pauseLabel.textContent = 'Pausa';
+        iconPause.style.display = '';
+        iconResume.style.display = 'none';
+    } else {
+        pauseLabel.textContent = 'Riprendi';
+        iconPause.style.display = 'none';
+        iconResume.style.display = '';
+    }
 }
 
 // --- Timer logic ---
@@ -130,11 +141,12 @@ function startTimer() {
 
     startBtn.disabled = true;
     pauseBtn.disabled = false;
-    pauseBtn.textContent = 'Pausa';
+    setPauseButton('pause');
 
     statusEl.textContent = 'In corso...';
     statusEl.className = 'status running';
     timerDisplay.classList.add('pulse');
+    timerContainer.classList.add('running');
 
     timerInterval = setInterval(() => {
         remainingSeconds--;
@@ -147,19 +159,18 @@ function startTimer() {
 }
 
 function pauseTimer() {
-    if (!isRunning) return;
+    if (!isRunning && !isPaused) return;
 
     if (!isPaused) {
-        // Pause
         clearInterval(timerInterval);
         isPaused = true;
         isRunning = false;
-        pauseBtn.textContent = 'Riprendi';
+        setPauseButton('resume');
         statusEl.textContent = 'In pausa';
         statusEl.className = 'status paused';
         timerDisplay.classList.remove('pulse');
+        timerContainer.classList.remove('running');
     } else {
-        // Resume
         isPaused = false;
         startTimer();
     }
@@ -173,12 +184,13 @@ function resetTimer() {
 
     startBtn.disabled = false;
     pauseBtn.disabled = true;
-    pauseBtn.textContent = 'Pausa';
+    setPauseButton('pause');
 
-    statusEl.textContent = 'Pronto per iniziare';
+    statusEl.textContent = 'Premi Avvia per iniziare';
     statusEl.className = 'status';
     timerDisplay.classList.remove('pulse');
     timerContainer.classList.remove('alert');
+    timerContainer.classList.remove('running');
 
     updateDisplay();
 }
@@ -188,12 +200,11 @@ function timerComplete() {
     isRunning = false;
     isPaused = false;
     timerContainer.classList.add('alert');
+    timerContainer.classList.remove('running');
     timerDisplay.classList.remove('pulse');
 
-    // Show alert
     alertOverlay.classList.add('active');
 
-    // Play sound and send notification
     playNotificationSound();
     sendBrowserNotification();
 
@@ -205,12 +216,10 @@ function exerciseDone() {
     completedSets++;
     completedCountEl.textContent = completedSets;
 
-    // Save to localStorage
     const today = new Date().toDateString();
     localStorage.setItem('fitnessReminder_date', today);
     localStorage.setItem('fitnessReminder_sets', completedSets);
 
-    // Hide alert and reset
     alertOverlay.classList.remove('active');
     resetTimer();
 }

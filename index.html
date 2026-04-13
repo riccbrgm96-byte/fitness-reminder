@@ -6,59 +6,80 @@
     <title>Fitness Reminder</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
+    <div class="bg-glow"></div>
     <div class="app">
         <header>
-            <h1>Fitness Reminder</h1>
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F97316"/><stop offset="100%" stop-color="#EC4899"/></linearGradient></defs>
+                    <path d="M18 8a6 6 0 0 0-6-6 6 6 0 0 0-6 6c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <h1>Fitness Reminder</h1>
+            </div>
             <p class="subtitle">Ogni 45 minuti, muoviti!</p>
         </header>
 
-        <div class="timer-container">
-            <div class="timer-ring">
-                <svg viewBox="0 0 200 200">
-                    <circle class="timer-bg" cx="100" cy="100" r="90"/>
-                    <circle class="timer-progress" cx="100" cy="100" r="90"/>
-                </svg>
-                <div class="timer-display">
-                    <span id="minutes">45</span>
-                    <span class="separator">:</span>
-                    <span id="seconds">00</span>
+        <div class="timer-card">
+            <div class="timer-container">
+                <div class="timer-ring">
+                    <svg viewBox="0 0 200 200">
+                        <circle class="timer-bg" cx="100" cy="100" r="88"/>
+                        <circle class="timer-progress" cx="100" cy="100" r="88"/>
+                    </svg>
+                    <div class="timer-display">
+                        <span id="minutes">45</span><span class="separator">:</span><span id="seconds">00</span>
+                    </div>
                 </div>
+            </div>
+
+            <div class="status" id="status">Premi Avvia per iniziare</div>
+
+            <div class="controls">
+                <button id="startBtn" class="btn btn-start">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Avvia
+                </button>
+                <button id="pauseBtn" class="btn btn-pause" disabled>
+                    <svg class="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                    <svg class="icon-resume" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <span class="pause-label">Pausa</span>
+                </button>
+                <button id="resetBtn" class="btn btn-reset">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                </button>
             </div>
         </div>
 
-        <div class="status" id="status">Pronto per iniziare</div>
-
-        <div class="controls">
-            <button id="startBtn" class="btn btn-primary">Avvia</button>
-            <button id="pauseBtn" class="btn btn-secondary" disabled>Pausa</button>
-            <button id="resetBtn" class="btn btn-outline">Reset</button>
+        <div class="stats-card">
+            <div class="stat-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <div class="stat-info">
+                <span class="stat-value" id="completedCount">0</span>
+                <span class="stat-label">serie oggi</span>
+            </div>
         </div>
 
         <div class="alert-overlay" id="alertOverlay">
             <div class="alert-card">
-                <div class="alert-icon">💪</div>
-                <h2>Tempo scaduto!</h2>
+                <div class="alert-badge">TEMPO SCADUTO</div>
+                <h2>Fai i tuoi esercizi!</h2>
                 <div class="exercises">
                     <div class="exercise">
                         <span class="exercise-count">20</span>
                         <span class="exercise-name">Squat</span>
                     </div>
+                    <div class="divider"></div>
                     <div class="exercise">
                         <span class="exercise-count">10</span>
                         <span class="exercise-name">Piegamenti</span>
                     </div>
                 </div>
-                <button id="doneBtn" class="btn btn-primary btn-large">Fatto! ✓</button>
-            </div>
-        </div>
-
-        <div class="stats">
-            <div class="stat">
-                <span class="stat-value" id="completedCount">0</span>
-                <span class="stat-label">Serie completate oggi</span>
+                <button id="doneBtn" class="btn btn-done">Fatto!</button>
             </div>
         </div>
     </div>
